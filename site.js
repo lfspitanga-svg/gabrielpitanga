@@ -7,6 +7,7 @@ const ramos={
  pizzaria:{nome:'Pizzaria',do:'a minha pizzaria',f:'#FFB612',n:'#2B0711',jeito:'degrau',artes:['A fome chegou','Duvido parar na primeira!','Não briga, pede meio a meio!','Sextou! Hora de pedir pizza','Hoje ninguém cozinha']},
  acai:{nome:'Açaí',do:'o meu açaí',f:'#9BD12F',n:'#3A0D47',jeito:'bloco vira',artes:['Nesse calor, só açaí salva!','Monta do seu jeito!','Qual o tamanho da sua fome?','Sextou! Com açaí em promoção','Bateu a vontade? A gente leva!']},
  farmacia:{nome:'Farmácia',do:'a minha farmácia',f:'#FFD93B',n:'#7A0713',jeito:'degrau',artes:['Semana da higiene','Aqui tem farmacêutico de verdade','Skincare no precinho','Cantinho do bebê','Tá sem poder sair? A gente leva!']},
+ celular:{nome:'Loja de celular',do:'a minha loja de celular',f:'#FF6A13',n:'#2B0711',jeito:'bloco vira',mostra:[0,1,4,5,8],artes:['Seu usado vale na entrada','iPhone 17 Pro, parte 1','iPhone 17 Pro, parte 2','iPhone 17 Pro, parte 3','Quebrou? A gente resolve','Acessórios, parte 1','Acessórios, parte 2','Acessórios, parte 3','Compre sem sair de casa']},
  lane:{nome:'Lane Emporio',artes:['Saiu da brasa!','É dia de picanha','Cortes do balcão','Nossa adega','Churrasco de domingo']}
 };
 const conj={
@@ -18,13 +19,13 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // galerias
 $('#faixas').innerHTML=Object.entries(ramos).filter(([k])=>k!='lane').map(([k,r])=>`<article class="faixa ${r.jeito}" id="${k}" style="--f:${r.f};--n:${r.n}"><header><h3>${r.nome}</h3><a href="#contato" data-quero="${r.nome}">Quero um para ${r.do}</a></header><div class="fila" data-ramo="${k}" tabindex="0" role="group" aria-label="Flyers de ${r.nome}"></div></article>`).join('');
 $$('[data-ramo]').forEach(el=>{const k=el.dataset.ramo;
- el.innerHTML=ramos[k].artes.map((a,i)=>`<button class="peca" data-abrir="${k}" data-i="${i}"><img src="img/tela/${k}-${i+1}.webp" srcset="img/tela/${k}-${i+1}.webp 640w,img/flyers/${k}-${i+1}.webp 1080w" sizes="(max-width:800px) 78vw,${/bloco/.test(ramos[k].jeito)?(i?"24vw":"48vw"):"19vw"}" decoding="async" alt="${ramos[k].nome}: ${a}" width="1080" height="1350" loading="lazy"></button>`).join('');
+ el.innerHTML=(ramos[k].mostra||ramos[k].artes.map((_,i)=>i)).map((i,n)=>[ramos[k].artes[i],i,n]).map(([a,i,n])=>`<button class="peca" data-abrir="${k}" data-i="${i}"><img src="img/tela/${k}-${i+1}.webp" srcset="img/tela/${k}-${i+1}.webp 640w,img/flyers/${k}-${i+1}.webp 1080w" sizes="(max-width:800px) 78vw,${/bloco/.test(ramos[k].jeito)?(n?"24vw":"48vw"):"19vw"}" decoding="async" alt="${ramos[k].nome}: ${a}" width="1080" height="1350" loading="lazy"></button>`).join('');
  conj[k]={nome:ramos[k].nome,l:ramos[k].artes.map((a,i)=>[`img/original/${k}-${i+1}.png`,a])};});
 $$('[data-fotos]').forEach(el=>{const k=el.dataset.fotos,c=conj[k];
  el.innerHTML=c.l.slice(1).map(([a,t],i)=>`<button data-abrir="${k}" data-i="${i+1}"><img src="img/tela/${a}.webp" srcset="img/tela/${a}.webp 1360w,${c.p}${a}.webp 2336w" sizes="(max-width:800px) 92vw,54vw" decoding="async" alt="${t}" width="2400" height="1800" loading="lazy"></button>`).join('');});
 
 // fileiras da apresentação: flyer em pé (f) e foto deitada (m)
-const tiras=[['f:hamburgueria:0','m:marca-fotos:1','f:acai:0','f:pizzaria:1','m:lane-fotos:1','f:farmacia:2','f:hamburgueria:2','m:marca-fotos:4'],['m:marca-fotos:2','f:pizzaria:3','f:farmacia:0','m:marca-fotos:5','f:acai:2','f:lane:0','m:lane-fotos:3','f:hamburgueria:3']];
+const tiras=[['f:hamburgueria:0','m:marca-fotos:1','f:acai:0','f:pizzaria:1','m:lane-fotos:1','f:farmacia:2','f:celular:0','m:marca-fotos:4'],['m:marca-fotos:2','f:pizzaria:3','f:farmacia:0','m:marca-fotos:5','f:acai:2','f:lane:0','m:lane-fotos:3','f:celular:4']];
 $$('[data-tira]').forEach((el,n)=>el.innerHTML=tiras[n].map(x=>{const [t,k,i]=x.split(':'),a=t=='f'?`${k}-${+i+1}`:conj[k].l[i][0];return `<button tabindex="-1" class="${t}" data-abrir="${k}" data-i="${i}"><img src="img/tela/${a}.webp" alt="" decoding="async"></button>`}).join(''));
 
 // abre as fotos uma por vez, com folga, antes de a rolagem chegar nelas
@@ -51,11 +52,11 @@ ver.addEventListener('close',()=>{tr.innerHTML='';origem?.focus()});
 // pedido
 const ops=(id,n,l)=>$(id).innerHTML=l.map((t,i)=>`<label><input type="radio" id="${n}-${i}" name="${n}" value="${t}"${i?'':' checked'}><span>${t}</span></label>`).join('');
 ops('#o-que','oque',['Flyer','Identidade visual','Criativos']);
-ops('#o-ramo','ramo',['Hamburgueria','Pizzaria','Açaí','Farmácia','Outro ramo']);
+ops('#o-ramo','ramo',['Hamburgueria','Pizzaria','Açaí','Farmácia','Loja de celular','Outro ramo']);
 const f=$('#pedido');
 function marcar(n,v){const e=$$(`[name=${n}]`).find(x=>x.value==v);if(e)e.checked=true}
 const texto=()=>{const d=new FormData(f),o={Flyer:'um flyer','Identidade visual':'uma identidade visual',Criativos:'criativos'}[d.get('oque')],
- r={Hamburgueria:'para a minha hamburgueria',Pizzaria:'para a minha pizzaria','Açaí':'para o meu açaí','Farmácia':'para a minha farmácia'}[d.get('ramo')]||'para a minha empresa',n=(d.get('nome')||'').trim();
+ r={Hamburgueria:'para a minha hamburgueria',Pizzaria:'para a minha pizzaria','Açaí':'para o meu açaí','Farmácia':'para a minha farmácia','Loja de celular':'para a minha loja de celular'}[d.get('ramo')]||'para a minha empresa',n=(d.get('nome')||'').trim();
  return `Oi, Gabriel! Vi o seu site e quero fazer ${o} ${r}${n?', '+n:''}. Como funciona?`};
 function escreve(){$('#msg').textContent=texto();$('#aviso').textContent=''}
 f.addEventListener('input',escreve);escreve();
